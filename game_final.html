@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáng Sinh Mini Game - 성욱</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; font-family: 'Jua', sans-serif; background: #fde2e4; overflow: hidden; }
+        #app { width: 90%; max-width: 480px; background: white; border-radius: 25px; padding: 25px; text-align: center; border: 4px solid #f6c1cc; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; z-index: 10; }
+        h1 { font-size: 1.3rem; color: #d35d6e; line-height: 1.4; }
+        .sub { font-size: 0.9rem; color: #777; margin-bottom: 20px; }
+        .card { background: #fff; border: 2px solid #b7e4d8; border-radius: 15px; padding: 15px; margin: 10px 0; cursor: pointer; display: block; width: 100%; font-family: 'Jua', sans-serif; font-size: 1rem; transition: 0.2s; border: 2px solid #b7e4d8; }
+        .card:hover { background: #e8f8f5; border-color: #d35d6e; transform: translateY(-2px); }
+        .lang-kr { display: block; font-size: 0.8rem; color: #888; margin-top: 3px; font-weight: normal; }
+        .step { display: none; }
+        #step0 { display: block; }
+        #gImg { max-width: 100%; max-height: 280px; border-radius: 15px; margin-top: 10px; border: 2px solid #eee; object-fit: contain; }
+        .snow { position: fixed; top: -10%; color: white; animation: fall 10s linear infinite; z-index: 1; pointer-events: none; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<audio id="music" loop><source src="https://www.chosic.com/wp-content/uploads/2021/11/Jingle-Bells-Meme.mp3"></audio>
+
+<div id="app">
+    <div id="step0" class="step">
+        <h1>Giáng sinh này anh 성욱 muốn được quà gì??!!!! 🎅</h1>
+        <div class="sub">(이번 크리스마스에 성욱 오빠는 어떤 선물을 받고 싶나요?)</div>
+        <button class="card" onclick="start()">CHƠI LUÔN (시작!)</button>
+    </div>
+
+    <div id="step1" class="step">
+        <h1>🎄 Câu 1: Nếu sếp bảo hôm nay được về sớm, anh sẽ làm gì đầu tiên?</h1>
+        <div class="sub">(사장님이 오늘 일찍 퇴근하라고 하면 뭐할 거예요?)</div>
+        <button class="card" onclick="go(1, 2)">🏃 Phóng thẳng về nhà, đắp chăn ngủ cho sướng<span class="lang-kr">(바로 집으로 가서 이불 덮고 잠자기)</span></button>
+        <button class="card" onclick="go(1, 2)">🍕 Alo đồng đội làm một bữa "xả láng"<span class="lang-kr">(친구들 불러서 맛있는 거 배터지게 먹기)</span></button>
+    </div>
+
+    <div id="step2" class="step">
+        <h1>🎁 Câu 2: Chẳng may nhặt được ví tiền trên đường (ko ai thấy), anh nghĩ gì?</h1>
+        <div class="sub">(길에서 아무도 몰래 지갑을 줍는다면?)</div>
+        <button class="card" onclick="go(2, 3)">😇 Đem nộp cảnh sát chứ sao (người tốt việc tốt)<span class="lang-kr">(경찰서에 가져다 줘야지! 나는 착한 사람이니까)</span></button>
+        <button class="card" onclick="go(2, 3)">💸 "Trời ơi tin được không", đi mua Lotto ngay!<span class="lang-kr">(대박! 바로 로또 사러 가야지!)</span></button>
+    </div>
+
+    <div id="step3" class="step">
+        <h1>✨ Giáng sinh này anh cần "cứu trợ" điều gì nhất?</h1>
+        <div class="sub">(이번 크리스마스에 가장 필요한 '구호 물품'은?)</div>
+        <button class="card" onclick="end('VITAMIN')">💊 Thuốc bổ cho "ông già" hay đau lưng<span class="lang-kr">(허리 아픈 '할아버지'를 위한 영양제)</span></button>
+        <button class="card" onclick="end('LOTTO')">🍀 Một cơ hội trở thành tỉ phú bất thình lình<span class="lang-kr">(갑자기 백만장자가 될 수 있는 기회)</span></button>
+        <button class="card" onclick="end('DOG')">🐶 Gấu bông để ôm ngủ cho bớt cô đơn<span class="lang-kr">(외롭지 않게 안고 잘 강아지 인형)</span></button>
+        <button class="card" onclick="end('CAMERA')">📸 Phụ kiện để "sống ảo" cho chất<span class="lang-kr">(간지나는 사진을 찍기 위한 장비)</span></button>
+        <button class="card" onclick="end('CHOCO')">🍫 Chút đường cho cuộc đời bớt nhạt<span class="lang-kr">(인생의 쓴맛을 달래줄 달콤한 것)</span></button>
+    </div>
+
+    <div id="result" class="step">
+        <h1>🎉 Quà của anh đây, đừng có chê nhé!<br><span class="lang-kr">(오빠 선물은 이거예요, 실망하지 마!)</span></h1>
+        <h2 id="gName" style="color:#2e7d32; margin-bottom: 5px;"></h2>
+        <img id="gImg" src="">
+        <p style="color:#d35d6e; font-weight: bold; margin-top: 15px;">Merry Christmas! ❤️<br>Chúc anh luôn đẹp trai và bớt đau lưng! ㅋㅋ<br><span class="lang-kr">(메리 크리스마스! 멋있어지고 허리도 안 아프길 바래요!)</span></p>
+        <button class="card" onclick="location.reload()" style="font-size: 0.8rem; margin-top: 10px;">Làm lại cuộc đời (다시 하기)</button>
+    </div>
+</div>
+
+<script>
+    const music = document.getElementById("music");
+
+    function start() {
+        music.play().catch(() => {});
+        document.getElementById("step0").style.display = "none";
+        document.getElementById("step1").style.display = "block";
+    }
+
+    function go(current, next) {
+        document.getElementById("step" + current).style.display = "none";
+        document.getElementById("step" + next).style.display = "block";
+    }
+
+    function end(key) {
+        const data = {
+            DOG:     { n: "Áo con chó 🐶 (강아지 코트)", i: "dog_coat.jpg" },
+            CAMERA:  { n: "Túi camera 📸 (카메라 가방)", i: "camera_bag.png" },
+            CHOCO:   { n: "Socola 🍫 (초콜릿)", i: "choco.png" },
+            LOTTO:   { n: "Lotto 🍀 (로또)", i: "lotto.jpg" },
+            VITAMIN: { n: "Vitamin 💊 (멀티 비타민)", i: "vitamin.jpg" }
+        };
+
+        document.getElementById("step3").style.display = "none";
+        document.getElementById("result").style.display = "block";
+        document.getElementById("gName").innerText = data[key].n;
+        document.getElementById("gImg").src = data[key].i;
+    }
+
+    // Tuyết rơi
+    setInterval(() => {
+        const s = document.createElement("div");
+        s.className = "snow"; s.innerText = "❄";
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.fontSize = (Math.random() * 12 + 10) + "px";
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 8000);
+    }, 300);
+</script>
+</body>
+</html>
